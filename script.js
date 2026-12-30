@@ -1,4 +1,4 @@
-
+        
     // ----------------------------------------------------
     // 1. Setup Custom Cursor with Magnetic & Interaction Lerp
     // ----------------------------------------------------
@@ -536,9 +536,11 @@
     // ----------------------------------------------------
     // 9. Window Resize & Cover Calculations
     // ----------------------------------------------------
+    
     function resize() {
         const width = window.innerWidth;
         const height = window.innerHeight;
+        const isMobile = width <= 768;
 
         renderer.setSize(width, height);
 
@@ -556,7 +558,9 @@
         const visibleWidth = visibleHeight * camera.aspect;
 
         const imgAspect = imageAspectRatio;
-        const targetHeight = visibleHeight * 0.76;
+
+        // Smaller portrait on mobile, original size on desktop
+        const targetHeight = visibleHeight * (isMobile ? 0.42 : 0.76);
         const targetWidth = targetHeight * imgAspect;
 
         if (visibleWidth * 0.95 < targetWidth) {
@@ -568,11 +572,22 @@
                 1.0
             );
         } else {
-            portraitMesh.scale.set(targetWidth, targetHeight, 1.0);
+            portraitMesh.scale.set(
+                targetWidth,
+                targetHeight,
+                1.0
+            );
         }
 
-        portraitBaseY = -visibleHeight / 2.0 +
-            portraitMesh.scale.y / 2.0;
+        // Responsive vertical positioning
+        if (isMobile) {
+            // Position portrait around the centre of the screen
+            portraitBaseY = visibleHeight * 0.04;
+        } else {
+            // Preserve original desktop positioning
+            portraitBaseY = -visibleHeight / 2.0 +
+                portraitMesh.scale.y / 2.0;
+        }
 
         portraitMesh.position.y = portraitBaseY;
 
@@ -581,8 +596,12 @@
             portraitMesh.scale.y
         );
 
-        portraitMaterial.uniforms.u_resolution.value.set(width, height);
+        portraitMaterial.uniforms.u_resolution.value.set(
+            width,
+            height
+        );
     }
+
 
     window.addEventListener('resize', resize);
     resize();
